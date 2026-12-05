@@ -13,14 +13,13 @@ plugins {
 group = "app.degener"
 
 patches {
-    // Replace <DEIN-GITHUB-USER> with your GitHub user name, see README.md.
     about {
         name = "Degener 360 Patches"
         description = "Portrait patches for 360° online 2.0 (de.degener.clicklearn.forms)"
-        source = "https://github.com/<DEIN-GITHUB-USER>/degener-360-morphe-patches"
-        author = "<DEIN-GITHUB-USER>"
-        contact = "https://github.com/<DEIN-GITHUB-USER>/degener-360-morphe-patches/issues"
-        website = "https://github.com/<DEIN-GITHUB-USER>/degener-360-morphe-patches"
+        source = "https://github.com/Bensonheimer992/Degener-Patches"
+        author = "Bensonheimer992"
+        contact = "https://github.com/Bensonheimer992/Degener-Patches/issues"
+        website = "https://github.com/Bensonheimer992/Degener-Patches"
         license = "GPLv3"
     }
 }

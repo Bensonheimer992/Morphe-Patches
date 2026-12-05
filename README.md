@@ -21,9 +21,9 @@ Die Patch-Liste wird beim ersten Release automatisch hier eingetragen.
 ## Patch-Quelle in Morphe Manager hinzufügen
 
 1. Morphe Manager öffnen → **Patch-Quellen** → **Add patch source** → **Remote** (Adresse statt lokaler Datei).
-2. Als Adresse eintragen: `https://github.com/<DEIN-GITHUB-USER>/degener-360-morphe-patches`
+2. Als Adresse eintragen: `https://github.com/Bensonheimer992/Degener-Patches`
    Alternativ auf dem Handy diesen Link öffnen:
-   [Zu Morphe hinzufügen](https://morphe.software/add-source?github=<DEIN-GITHUB-USER>/degener-360-morphe-patches)
+   [Zu Morphe hinzufügen](https://morphe.software/add-source?github=Bensonheimer992/Degener-Patches)
 3. Der Manager lädt das neueste Release (`patches-<version>.mpp`) und meldet künftige Releases von selbst als Update.
    Du musst keine `.mpp`-Datei mehr aufs Handy kopieren.
 
@@ -75,26 +75,19 @@ Stürzt die App ab oder sieht eine Seite falsch aus:
 
 ## Repo auf GitHub einrichten (einmalig)
 
-Dieses Repo ist lokal vorbereitet, aber noch nicht auf GitHub.
+Das Repo ist unter https://github.com/Bensonheimer992/Degener-Patches angelegt (öffentlich, damit Morphe Manager
+Releases ohne Anmeldung lesen kann). Hochladen:
 
-1. Auf github.com ein **neues, leeres, öffentliches** Repository `degener-360-morphe-patches` anlegen
-   (ohne README, Lizenz oder .gitignore). Öffentlich, damit Morphe Manager Releases ohne Anmeldung lesen kann.
-2. Den Platzhalter `<DEIN-GITHUB-USER>` durch deinen GitHub-Namen ersetzen. Er steht in dieser README und in
-   `patches/build.gradle.kts` (Block `about`):
-   ```sh
-   sed -i 's/<DEIN-GITHUB-USER>/deinname/g' README.md patches/build.gradle.kts
-   git commit -am "chore: GitHub-Benutzer eintragen"
-   ```
-3. Hochladen:
-   ```sh
-   git remote add origin https://github.com/deinname/degener-360-morphe-patches.git
-   git push -u origin main
-   ```
-4. Der Push startet unter **Actions** den Workflow **Release**. Er baut die Patches und legt das Release `v1.0.0`
-   mit `patches-1.0.0.mpp` an. Danach committet er `patches-bundle.json` (Download-Adresse für Morphe Manager),
-   `patches-list.json`, `PATCHES.md`, `CHANGELOG.md` und die Patch-Liste in dieser README. Bricht er beim Pushen
-   mit 403 ab: Settings → Actions → General → Workflow permissions → „Read and write permissions“.
-5. Dann die Patch-Quelle in Morphe Manager hinzufügen (siehe oben).
+```sh
+git remote add origin https://github.com/Bensonheimer992/Degener-Patches.git
+git push -u origin main
+```
+
+Der Push startet unter **Actions** den Workflow **Release**. Er baut die Patches und legt das Release `v1.0.0`
+mit `patches-1.0.0.mpp` an. Danach committet er `patches-bundle.json` (Download-Adresse für Morphe Manager),
+`patches-list.json`, `PATCHES.md`, `CHANGELOG.md` und die Patch-Liste in dieser README. Bricht er beim Pushen
+mit 403 ab: Settings → Actions → General → Workflow permissions → „Read and write permissions“.
+Danach die Patch-Quelle in Morphe Manager hinzufügen (siehe oben).
 
 **Neue Version veröffentlichen:** Änderungen mit einer Commit-Nachricht nach
 [Conventional Commits](https://www.conventionalcommits.org/de/) pushen: `fix: …` ergibt 1.0.**1**, `feat: …`
