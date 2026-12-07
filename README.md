@@ -15,7 +15,11 @@ Jeder Patch lässt sich in Morphe Manager einzeln an- und abschalten. Die beiden
 zusammen mit „Allow portrait orientation“, sonst kommt die App nie ins Hochformat.
 
 <!-- PATCHES_START -->
-Die Patch-Liste wird beim ersten Release automatisch hier eingetragen.
+> **[v1.0.0](https://github.com/Bensonheimer992/Morphe-Patches/releases/tag/v1.0.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**3 patches** across **1 app**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+
+| # | App | Patches | Version | Package |
+|---|---|---|---|---|
+| 1 | [**360° online 2.0**](PATCHES.md#360-online-20-dedegenerclicklearnforms) | 3 | `25.2.9` | [`de.degener.clicklearn.forms`](https://play.google.com/store/apps/details?id=de.degener.clicklearn.forms) |
 <!-- PATCHES_END -->
 
 ## Patch-Quelle in Morphe Manager hinzufügen
