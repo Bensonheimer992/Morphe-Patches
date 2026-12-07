@@ -45,10 +45,12 @@ bricht mit einer Fehlermeldung ab, wenn er sie nicht eindeutig findet. Er änder
 
 ## Einschränkungen
 
-- **Auf keinem Gerät getestet.** Beim Erstellen gab es weder Gerät noch Emulator. Geprüft wurde: Patchen mit dem
+- **Getestet auf einem Gerät** (Android-Handy des Autors, Display 1080 × 2412, Version 25.2.9): Die gepatchte App
+  startet, dreht sich mit dem Gerät, und Startseite und Fragenseite funktionieren im Hochformat. Andere Geräte,
+  Android-Versionen und Bildschirmgrößen sind nicht getestet. Zusätzlich geprüft wurde beim Bauen: Patchen mit dem
   Morphe-CLI, Gültigkeit von Assembly-Store, DLL und IL (ILVerify), XAML-Text und ein Layout-Test, der die Seiten
-  mit dem echten Xamarin.Forms-5-Code der App ohne Android aufbaut und dreht. Ob die App auf dem Handy startet und
-  wie es genau aussieht, ist offen. Melde dich bitte bei Problemen (siehe Fehlersuche).
+  mit dem echten Xamarin.Forms-5-Code der App ohne Android aufbaut und dreht. Melde dich bitte bei Problemen
+  (siehe Fehlersuche).
 - Arabische Oberfläche (rechts nach links): Die Fragenseite ist im Hochformat nicht dafür angepasst.
 - Tablets: Die Startseite zeigt im Hochformat ebenfalls eine Spalte, das Bild der Fragenseite wird 1,6-mal so hoch
   wie eingestellt.
@@ -83,7 +85,7 @@ Das Repo ist unter https://github.com/Bensonheimer992/Morphe-Patches angelegt (�
 Releases ohne Anmeldung lesen kann). Hochladen:
 
 ```sh
-git remote add origin https://github.com/Bensonheimer992/Morphe-Patches.git
+git remote add origin git@github.com:Bensonheimer992/Morphe-Patches.git
 git push -u origin main
 ```
 
