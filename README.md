@@ -43,23 +43,6 @@ zusammen mit „Allow portrait orientation“, sonst kommt die App nie ins Hochf
 Andere App-Versionen sind als „experimentell“ markiert. Jeder Patch sucht genau die Stellen, die er ändert, und
 bricht mit einer Fehlermeldung ab, wenn er sie nicht eindeutig findet. Er ändert dann nichts falsch.
 
-## Einschränkungen
-
-- **Getestet auf einem Gerät** (Android-Handy des Autors, Display 1080 × 2412, Version 25.2.9): Die gepatchte App
-  startet, dreht sich mit dem Gerät, und Startseite und Fragenseite funktionieren im Hochformat. Andere Geräte,
-  Android-Versionen und Bildschirmgrößen sind nicht getestet. Zusätzlich geprüft wurde beim Bauen: Patchen mit dem
-  Morphe-CLI, Gültigkeit von Assembly-Store, DLL und IL (ILVerify), XAML-Text und ein Layout-Test, der die Seiten
-  mit dem echten Xamarin.Forms-5-Code der App ohne Android aufbaut und dreht. Melde dich bitte bei Problemen
-  (siehe Fehlersuche).
-- Arabische Oberfläche (rechts nach links): Die Fragenseite ist im Hochformat nicht dafür angepasst.
-- Tablets: Die Startseite zeigt im Hochformat ebenfalls eine Spalte, das Bild der Fragenseite wird 1,6-mal so hoch
-  wie eingestellt.
-- Ist das Bild schmaler als der Bildschirm, steht es mittig mit Rand oben und unten. Mit der Option
-  „Picture height in portrait“ lässt sich das anpassen (größer = breiter, bis zur vollen Breite).
-- Die APK wird gut 2 MB größer: Die geänderte Assembly wird mit einem einfacheren LZ4-Verfahren neu komprimiert.
-- Die Navigationsleisten-Korrektur der App gilt nur im Querformat. Bei 3-Tasten-Navigation kann die Leiste im
-  Hochformat über dem unteren Rand liegen.
-
 ## Fehlersuche
 
 Stürzt die App ab oder sieht eine Seite falsch aus:
