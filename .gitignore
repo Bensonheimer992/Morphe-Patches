@@ -131,7 +131,7 @@ node_modules/
 .idea/
 local.properties
 
-### Degener 360 Patches
+### Benson's Patches
 # Sources of Morphe Patcher and its Gradle plugin, cloned by scripts/bootstrap-deps.sh
 /deps/
 

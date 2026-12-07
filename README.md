@@ -1,4 +1,4 @@
-# Degener 360 Patches
+# Benson's Patches
 
 Inoffizielle [Morphe](https://morphe.software)-Patches für die Fahrschul-Lern-App **360° online 2.0**
 (`de.degener.clicklearn.forms`, Version **25.2.9**). Sie machen die App im **Hochformat** benutzbar.

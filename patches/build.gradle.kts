@@ -14,7 +14,7 @@ group = "app.degener"
 
 patches {
     about {
-        name = "Degener 360 Patches"
+        name = "Benson's Patches"
         description = "Portrait patches for 360° online 2.0 (de.degener.clicklearn.forms)"
         source = "https://github.com/Bensonheimer992/Morphe-Patches"
         author = "Bensonheimer992"

@@ -1,1 +1,1 @@
-// Root build configuration of the Degener 360 patches
+// Root build configuration of Benson's Patches
