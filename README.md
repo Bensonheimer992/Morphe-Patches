@@ -21,9 +21,9 @@ Die Patch-Liste wird beim ersten Release automatisch hier eingetragen.
 ## Patch-Quelle in Morphe Manager hinzufügen
 
 1. Morphe Manager öffnen → **Patch-Quellen** → **Add patch source** → **Remote** (Adresse statt lokaler Datei).
-2. Als Adresse eintragen: `https://github.com/Bensonheimer992/Degener-Patches`
+2. Als Adresse eintragen: `https://github.com/Bensonheimer992/Morphe-Patches`
    Alternativ auf dem Handy diesen Link öffnen:
-   [Zu Morphe hinzufügen](https://morphe.software/add-source?github=Bensonheimer992/Degener-Patches)
+   [Zu Morphe hinzufügen](https://morphe.software/add-source?github=Bensonheimer992/Morphe-Patches)
 3. Der Manager lädt das neueste Release (`patches-<version>.mpp`) und meldet künftige Releases von selbst als Update.
    Du musst keine `.mpp`-Datei mehr aufs Handy kopieren.
 
@@ -75,11 +75,11 @@ Stürzt die App ab oder sieht eine Seite falsch aus:
 
 ## Repo auf GitHub einrichten (einmalig)
 
-Das Repo ist unter https://github.com/Bensonheimer992/Degener-Patches angelegt (öffentlich, damit Morphe Manager
+Das Repo ist unter https://github.com/Bensonheimer992/Morphe-Patches angelegt (öffentlich, damit Morphe Manager
 Releases ohne Anmeldung lesen kann). Hochladen:
 
 ```sh
-git remote add origin https://github.com/Bensonheimer992/Degener-Patches.git
+git remote add origin https://github.com/Bensonheimer992/Morphe-Patches.git
 git push -u origin main
 ```
 

@@ -16,10 +16,10 @@ patches {
     about {
         name = "Degener 360 Patches"
         description = "Portrait patches for 360° online 2.0 (de.degener.clicklearn.forms)"
-        source = "https://github.com/Bensonheimer992/Degener-Patches"
+        source = "https://github.com/Bensonheimer992/Morphe-Patches"
         author = "Bensonheimer992"
-        contact = "https://github.com/Bensonheimer992/Degener-Patches/issues"
-        website = "https://github.com/Bensonheimer992/Degener-Patches"
+        contact = "https://github.com/Bensonheimer992/Morphe-Patches/issues"
+        website = "https://github.com/Bensonheimer992/Morphe-Patches"
         license = "GPLv3"
     }
 }
