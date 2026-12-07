@@ -1,9 +1,22 @@
 # Benson's Patches
 
-Inoffizielle [Morphe](https://morphe.software)-Patches für die Fahrschul-Lern-App **360° online 2.0**
-(`de.degener.clicklearn.forms`, Version **25.2.9**). Sie machen die App im **Hochformat** benutzbar.
+Eine Sammlung inoffizieller [Morphe](https://morphe.software)-Patches für Android-Apps.
+Dieses Repo enthält keine Teile der Apps: Die Patches ändern die APK erst beim Patchen auf deinem Gerät.
+
+<!-- PATCHES_START -->
+> **[v1.0.0](https://github.com/Bensonheimer992/Morphe-Patches/releases/tag/v1.0.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**3 patches** across **1 app**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+
+| # | App | Patches | Version | Package |
+|---|---|---|---|---|
+| 1 | [**360° online 2.0**](PATCHES.md#360-online-20-dedegenerclicklearnforms) | 3 | `25.2.9` | [`de.degener.clicklearn.forms`](https://play.google.com/store/apps/details?id=de.degener.clicklearn.forms) |
+<!-- PATCHES_END -->
+
+## Apps
+
+### 360° online 2.0 (Fahrschul-Lern-App)
+
+Package `de.degener.clicklearn.forms`, Version **25.2.9**. Die Patches machen die App im **Hochformat** benutzbar.
 Sie ändern ausschließlich Bildschirmausrichtung und Anzeige-Layout, nichts an Lizenz, Login, Inhalten oder Daten.
-Dieses Repo enthält keine Teile der App: Die Patches ändern die APK erst beim Patchen auf deinem Gerät.
 
 | Patch | Was er tut |
 |---|---|
@@ -13,14 +26,6 @@ Dieses Repo enthält keine Teile der App: Die Patches ändern die APK erst beim 
 
 Jeder Patch lässt sich in Morphe Manager einzeln an- und abschalten. Die beiden Layout-Patches wirken nur
 zusammen mit „Allow portrait orientation“, sonst kommt die App nie ins Hochformat.
-
-<!-- PATCHES_START -->
-> **[v1.0.0](https://github.com/Bensonheimer992/Morphe-Patches/releases/tag/v1.0.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**3 patches** across **1 app**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
-
-| # | App | Patches | Version | Package |
-|---|---|---|---|---|
-| 1 | [**360° online 2.0**](PATCHES.md#360-online-20-dedegenerclicklearnforms) | 3 | `25.2.9` | [`de.degener.clicklearn.forms`](https://play.google.com/store/apps/details?id=de.degener.clicklearn.forms) |
-<!-- PATCHES_END -->
 
 ## Patch-Quelle in Morphe Manager hinzufügen
 
@@ -33,7 +38,8 @@ zusammen mit „Allow portrait orientation“, sonst kommt die App nie ins Hochf
 
 ## Patchen
 
-1. Die Original-APK von **360° online 2.0, Version 25.2.9** bereithalten (z. B. von deinem eigenen Gerät gesichert).
+1. Die Original-APK der gewünschten App in der passenden Version bereithalten (z. B. von deinem eigenen Gerät
+   gesichert). Die unterstützte Version steht in der Tabelle oben, bei 360° online 2.0 ist es **25.2.9**.
 2. In Morphe Manager die App wählen, die APK auswählen, die gewünschten Patches anhaken und bei Bedarf die
    Bildhöhe einstellen, dann patchen und installieren.
 3. Die gepatchte App ist anders signiert als die Play-Store-Version. Deshalb vorher das Original deinstallieren
