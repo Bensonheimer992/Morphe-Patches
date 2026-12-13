@@ -4,12 +4,12 @@ Eine Sammlung inoffizieller [Morphe](https://morphe.software)-Patches für Andro
 Dieses Repo enthält keine Teile der Apps: Die Patches ändern die APK erst beim Patchen auf deinem Gerät.
 
 <!-- PATCHES_START -->
-> **[v1.1.0](https://github.com/Bensonheimer992/Morphe-Patches/releases/tag/v1.1.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**4 patches** across **2 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.2.0-dev.1](https://github.com/Bensonheimer992/Morphe-Patches/releases/tag/v1.2.0-dev.1)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`dev`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**5 patches** across **2 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
 | 1 | [**360° online 2.0**](PATCHES.md#360-online-20-dedegenerclicklearnforms) | 3 | `25.2.9` | [`de.degener.clicklearn.forms`](https://play.google.com/store/apps/details?id=de.degener.clicklearn.forms) |
-| 2 | [**3CX**](PATCHES.md#3cx-comtcxsipphone14) | 1 | `20.8.0` | [`com.tcx.sipphone14`](https://play.google.com/store/apps/details?id=com.tcx.sipphone14) |
+| 2 | [**3CX**](PATCHES.md#3cx-comtcxsipphone14) | 2 | `20.8.0` | [`com.tcx.sipphone14`](https://play.google.com/store/apps/details?id=com.tcx.sipphone14) |
 <!-- PATCHES_END -->
 
 ## Apps

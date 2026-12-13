@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.1.0** (`main`) · **4 patches** across **2 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.2.0-dev.1** (`dev`) · **5 patches** across **2 apps** · back to [README](README.md)
 
 ---
 
@@ -22,6 +22,7 @@
 
 | Patch | Details |
 |---|---|
+| **AMOLED black theme** | Makes the backgrounds of the dark theme true black, so AMOLED screens turn those pixels off.<br><sub>Options: Black surfaces</sub> |
 | **Custom Firebase configuration** | Replaces the Firebase project of the app, which 3CX uses for push notifications and crash reports, with the one of a google-services.json. Push notifications from a 3CX phone system then no longer arrive, unless something sends them with this Firebase project. Without push, turn on "Keep active" in 3CX so it stays connected. Not tested on a device.<br><sub>Options: google-services.json</sub> |
 
 ---
