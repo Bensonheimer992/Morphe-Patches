@@ -28,15 +28,29 @@ Sie ändern ausschließlich Bildschirmausrichtung und Anzeige-Layout, nichts an 
 Jeder Patch lässt sich in Morphe Manager einzeln an- und abschalten. Die beiden Layout-Patches wirken nur
 zusammen mit „Allow portrait orientation“, sonst kommt die App nie ins Hochformat.
 
-### 3CX (eigenes Firebase-Projekt)
+### 3CX
 
 Package `com.tcx.sipphone14`, Version **20.8.0**. Andere Versionen sind experimentell. Google Play liefert 3CX nur als
-Split-APKs aus, Morphe nimmt sie als `.xapk`, `.apkm` oder `.apks` und fügt sie zusammen. Der Patch ändert nur die
-Firebase-Konfiguration, nichts an Lizenz, Login oder Anrufen.
+Split-APKs aus, Morphe nimmt sie als `.xapk`, `.apkm` oder `.apks` und fügt sie zusammen. Die Patches ändern nur Farben
+bzw. die Firebase-Konfiguration, nichts an Lizenz, Login oder Anrufen. Jeder lässt sich einzeln an- und abschalten,
+beide zusammen gehen auch.
 
 | Patch | Was er tut |
 |---|---|
+| **AMOLED black theme** | Echtes Schwarz (#000000) im Dunkelmodus, damit AMOLED-Displays die Pixel ausschalten: Hintergrund der Hauptansicht (Wählen und Anrufe, Anrufliste, Kontakte, Chats, Einstellungen, …), Chat, Titelleiste, Tab-Leiste unten und Seitenmenü. Dialoge, Panels, Chat-Eingabe und der aktive Anruf werden sehr dunkelgrau (#121212). Standardmäßig an. Option **Black surfaces** (Standard aus, in Morphe Manager nur im Expert-Modus): auch diese schwarz. |
 | **Custom Firebase configuration** | Ersetzt das Firebase-Projekt der App (`cx-firebase-push` von 3CX) durch das einer `google-services.json`: die acht Strings, die das google-services-Plugin daraus erzeugt (`google_app_id`, `gcm_defaultSenderId`, `google_api_key`, `project_id`, …). Standardmäßig aus. Option **google-services.json** (Pflicht): die Datei deines Firebase-Projekts, mit einer Android-App für `com.tcx.sipphone14`. |
+
+#### AMOLED black theme
+
+- Wirkt nur im dunklen Theme von 3CX: Einstellungen → „Application Theme“ → „Dark“, oder „System Default“ bei
+  dunklem Android. Das helle Theme bleibt unverändert.
+- Unverändert bleiben Texte, Icons, Akzent- und Statusfarben, Chat-Blasen, Knöpfe, Bilder und Videos. Ebenfalls
+  unverändert: Startbildschirm (#373737), der Farbverlauf schwarz → grau beim eingehenden Anruf, im
+  Einrichtungsassistenten und im QR-Fehlerdialog, die Aufnahme- und Emoji-Leiste im Chat, Bildzuschnitt und „Credits“.
+- Nicht auf einem Gerät getestet. Geprüft: Unit-Tests und gepatchte APKs (auch zusammen mit „Custom Firebase
+  configuration“), in denen sich nur die Farben des Dunkel-Themes vom Original unterscheiden.
+
+#### Custom Firebase configuration
 
 - **Danach kommen keine Pushes der 3CX-Anlage mehr an.** Die App meldet der Anlage nur ihr FCM-Token. Ein Token
   deines Projekts kann nur mit den Zugangsdaten deines Projekts beliefert werden, 3CX sendet aber immer mit seinen
@@ -126,7 +140,7 @@ Ein GitHub-Token ist nicht nötig.
 ```sh
 ./scripts/bootstrap-deps.sh     # klont Morphe Patcher v2.8.2 und das Gradle-Plugin v2.1.2 nach deps/
 ./gradlew buildAndroid          # → patches/build/libs/patches-<version>.mpp
-./gradlew :patches:test         # Tests von LZ4, Assembly-Store und google-services.json
+./gradlew :patches:test         # Tests von LZ4, Assembly-Store, google-services.json und AMOLED-Theme
 ```
 
 Anwenden am PC mit [Morphe Desktop](https://github.com/MorpheApp/morphe-desktop):
