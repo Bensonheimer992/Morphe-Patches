@@ -47,8 +47,9 @@ Firebase-Konfiguration, nichts an Lizenz, Login oder Anrufen.
 - Morphe Manager zeigt die Datei-Option nur im Expert-Modus. Er reicht dem Patch einen Pfad weiter, keine Kopie der
   Datei. Dafür in den Einstellungen „Custom file picker“ einschalten und den Zugriff auf alle Dateien erlauben.
 - Am PC: `java -jar morphe-desktop-<version>-all.jar patch -p patches-<version>.mpp -e "Custom Firebase configuration" -O googleServicesJson=/pfad/google-services.json 3cx.xapk`
-- **Nicht auf einem Gerät getestet.** Geprüft sind die Unit-Tests und eine damit gepatchte APK: Nur die acht
-  Firebase-Strings unterscheiden sich vom Original.
+- Auf einem Gerät getestet: Der Patch lässt sich anwenden und funktioniert. Nicht getestet: Push-Zustellung über ein
+  eigenes Firebase-Projekt (siehe oben). Außerdem geprüft: Unit-Tests und eine gepatchte APK, in der sich nur die acht
+  Firebase-Strings vom Original unterscheiden.
 
 ## Patch-Quelle in Morphe Manager hinzufügen
 
