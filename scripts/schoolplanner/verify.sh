@@ -21,6 +21,7 @@ patch_planner() {
 }
 
 patch_planner default
+patch_planner startup --exclusive -e "Prevent Play Store redirect"
 patch_planner first --exclusive -e "Hide iOS and Mac promotion" -e "Disable Firebase Analytics"
 patch_planner second --exclusive -e "Hide rating prompt" -e "Disable automatic crash reports"
 patch_planner all -e "Disable Firebase Analytics" -e "Disable automatic crash reports"

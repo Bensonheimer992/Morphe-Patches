@@ -2,10 +2,30 @@ package app.bensonheimer.patches.schoolplanner
 
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.methodCall
+import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.resourceXml
 import app.morphe.patcher.string
 import app.morphe.patcher.util.returnEarly
+
+@Suppress("unused")
+val preventPlayStoreRedirectPatch = patch(
+    name = "Prevent Play Store redirect",
+    description = "Skips the Google Play installation check that can redirect a patched app to the store at launch.",
+    default = true
+) {
+    compatibleWith(schoolPlanner)
+    execute {
+        // In build 720 this provider starts the install check before MyApplication.onCreate.
+        // The app's Premium billing and purchase restoration use a separate path.
+        resourceXml("AndroidManifest.xml").use { manifest ->
+            val provider = manifest.root.children("application").single().children("provider").singleOrNull {
+                it.attribute("android:name") == "com.pairip.licensecheck.LicenseContentProvider"
+            } ?: throw PatchException("Expected one Google Play install check provider in School Planner")
+            provider.setAttribute("android:enabled", "false")
+        }
+    }
+}
 
 @Suppress("unused")
 val hideRatingPromptPatch = patch(

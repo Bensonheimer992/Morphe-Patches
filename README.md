@@ -101,6 +101,7 @@ Morphe fügt die Basis-APK mit den Sprach-, Bildschirm- und Prozessorvarianten z
 
 | Patch | Standard | Wirkung |
 |---|---|---|
+| **Prevent Play Store redirect** | An | Deaktiviert die Installationsprüfung beim Start, die bei einer gepatchten App zum Play Store weiterleiten kann. |
 | **Remove ads and Premium prompts** | An | Stoppt das Laden und Anzeigen von Vollbildwerbung und überspringt die Abfrage zur Werbeeinwilligung. Blendet die Premium-Angebote auf der Startseite, im Seitenmenü, im Konto und bei Cloud Sync aus. |
 | **Hide rating prompt** | An | Unterdrückt die Aufforderung, die App bei Google Play zu bewerten. |
 | **Hide iOS and Mac promotion** | An | Entfernt den Hinweis auf die iOS- und Mac-Version aus dem Seitenmenü. |
@@ -201,9 +202,9 @@ version=$(awk '$1 == "version" {print $NF}' gradle.properties)
 ./scripts/fully/verify.sh morphe-desktop-2.7.0-all.jar "patches/build/libs/patches-$version.mpp" Fully-Kiosk-Browser-v62.apk
 ```
 
-Für School Planner prüft das folgende Skript die Standardeinstellung, zwei Kombinationen ohne Hauptpatch
-und alle fünf Patches zusammen. Es vergleicht den Bytecode mit der Original-APK und prüft Signaturen sowie
-die Firebase-Einstellungen im Android-Manifest. Ein Test auf einem Android-Gerät steht noch aus.
+Für School Planner prüft das folgende Skript die Standardeinstellung, den Startpatch allein, zwei Kombinationen
+ohne Startpatch und alle sechs Patches zusammen. Es vergleicht den Bytecode mit der Original-APK und prüft
+Signaturen, Startkomponenten und Firebase-Einstellungen. Ein Test des Startpatches auf einem Android-Gerät steht noch aus.
 
 ```sh
 version=$(awk '$1 == "version" {print $NF}' gradle.properties)

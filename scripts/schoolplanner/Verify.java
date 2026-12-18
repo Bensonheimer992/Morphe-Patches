@@ -19,7 +19,11 @@ class Verify {
     );
     static final String ANALYTICS = "firebase_analytics_collection_deactivated";
     static final String CRASHLYTICS = "firebase_crashlytics_collection_enabled";
+    static final String INSTALL_CHECK = "com.pairip.licensecheck.LicenseContentProvider";
+    enum Patch { STARTUP, ADS, APPLE, RATING, ANALYTICS, CRASHES }
     final Map<String, List<Instruction>> methods = new HashMap<>();
+    final Map<String, Boolean> providers = new HashMap<>();
+    final Map<String, Boolean> firebaseFlags = new HashMap<>();
 
     static void check(boolean ok, String what) {
         if (!ok) throw new AssertionError(what);
@@ -29,6 +33,7 @@ class Verify {
         // Morphe Desktop emits v2 signatures, supported from Android 7.
         var signature = new ApkVerifier.Builder(apk).setMinCheckedPlatformVersion(24).build().verify();
         check(signature.isVerified(), apk + " signature failed " + signature.getAllErrors());
+        readManifest(apk);
         var wanted = new HashSet<>(List.of(DRAWER, START, "Lfi/c;->o", "Lfi/c;->l", "Lxk/e;->d"));
         wanted.addAll(PROMPTS.keySet());
         var dex = DexFileFactory.loadDexContainer(apk, null);
@@ -46,26 +51,29 @@ class Verify {
         check(methods.keySet().equals(wanted), apk + " missing a target method");
     }
 
-    static Map<String, Boolean> firebaseFlags(File apk) throws Exception {
-        var flags = new HashMap<String, Boolean>();
+    void readManifest(File apk) throws Exception {
         try (var zip = new ZipFile(apk)) {
             var bytes = zip.getInputStream(zip.getEntry("AndroidManifest.xml")).readAllBytes();
             var xml = new AndroidBinXmlParser(ByteBuffer.wrap(bytes));
             while (xml.next() != AndroidBinXmlParser.EVENT_END_DOCUMENT) {
-                if (xml.getEventType() != AndroidBinXmlParser.EVENT_START_ELEMENT ||
-                    xml.getDepth() != 3 || !xml.getName().equals("meta-data")) continue;
+                if (xml.getEventType() != AndroidBinXmlParser.EVENT_START_ELEMENT || xml.getDepth() != 3) continue;
+                boolean provider = xml.getName().equals("provider");
+                if (!provider && !xml.getName().equals("meta-data")) continue;
                 String name = "";
                 int value = -1;
                 for (int i = 0; i < xml.getAttributeCount(); i++) {
                     if (xml.getAttributeName(i).equals("name")) name = xml.getAttributeStringValue(i);
-                    if (xml.getAttributeName(i).equals("value")) value = i;
+                    if (xml.getAttributeName(i).equals(provider ? "enabled" : "value")) value = i;
                 }
-                if (name.equals(ANALYTICS) || name.equals(CRASHLYTICS)) {
-                    check(flags.put(name, xml.getAttributeBooleanValue(value)) == null, "Duplicate " + name);
+                if (provider) {
+                    // Android enables providers by default when the attribute is absent.
+                    boolean enabled = value == -1 || xml.getAttributeBooleanValue(value);
+                    check(providers.put(name, enabled) == null, "Duplicate provider " + name);
+                } else if (name.equals(ANALYTICS) || name.equals(CRASHLYTICS)) {
+                    check(firebaseFlags.put(name, xml.getAttributeBooleanValue(value)) == null, "Duplicate " + name);
                 }
             }
         }
-        return flags;
     }
 
     static boolean references(Instruction insn, String target) {
@@ -83,17 +91,22 @@ class Verify {
         return items;
     }
 
-    void verify(File file, boolean ads, boolean apple, boolean rating, boolean analytics, boolean crashes) throws Exception {
+    void verify(File file, Set<Patch> patches) throws Exception {
         var patched = new Verify(file);
+        var expectedProviders = new HashMap<>(providers);
+        check(Boolean.TRUE.equals(providers.get(INSTALL_CHECK)), "Expected the original install check");
+        if (patches.contains(Patch.STARTUP)) expectedProviders.put(INSTALL_CHECK, false);
+        check(patched.providers.equals(expectedProviders), "Unexpected provider changes in " + file);
+        boolean ads = patches.contains(Patch.ADS);
         for (String key : List.of("Lfi/c;->o", "Lfi/c;->l", "Lxk/e;->d")) {
-            boolean skipped = key.equals("Lxk/e;->d") ? rating : ads;
+            boolean skipped = key.equals("Lxk/e;->d") ? patches.contains(Patch.RATING) : ads;
             check((patched.methods.get(key).get(0).getOpcode() == Opcode.RETURN_VOID) == skipped, key);
         }
         check(patched.methods.get(START).stream().anyMatch(i -> references(i, "->requestConsentInfoUpdate(")) != ads,
             "Ad consent request");
         var expected = drawerItems();
         if (ads) check(expected.remove("Ljj/c;->G:Ljj/c;"), "Missing Remove ads entry");
-        if (apple) check(expected.remove("Ljj/c;->J:Ljj/c;"), "Missing iOS entry");
+        if (patches.contains(Patch.APPLE)) check(expected.remove("Ljj/c;->J:Ljj/c;"), "Missing iOS entry");
         check(patched.drawerItems().equals(expected), "Unexpected drawer changes");
         PROMPTS.forEach((key, index) -> {
             var before = methods.get(key);
@@ -108,17 +121,18 @@ class Verify {
             }
         });
         var flags = new HashMap<String, Boolean>();
-        if (analytics) flags.put(ANALYTICS, true);
-        if (crashes) flags.put(CRASHLYTICS, false);
-        check(firebaseFlags(file).equals(flags), "Wrong Firebase flags in " + file);
-        System.out.println("Verified signature, DEX and Firebase flags in " + file);
+        if (patches.contains(Patch.ANALYTICS)) flags.put(ANALYTICS, true);
+        if (patches.contains(Patch.CRASHES)) flags.put(CRASHLYTICS, false);
+        check(patched.firebaseFlags.equals(flags), "Wrong Firebase flags in " + file);
+        System.out.println("Verified signature, providers, DEX and Firebase flags in " + file);
     }
 
     public static void main(String[] args) throws Exception {
         var original = new Verify(new File(args[0], "base.apk"));
-        original.verify(new File(args[0], "default.apk"), true, true, true, false, false);
-        original.verify(new File(args[0], "first.apk"), false, true, false, true, false);
-        original.verify(new File(args[0], "second.apk"), false, false, true, false, true);
-        original.verify(new File(args[0], "all.apk"), true, true, true, true, true);
+        original.verify(new File(args[0], "default.apk"), Set.of(Patch.STARTUP, Patch.ADS, Patch.APPLE, Patch.RATING));
+        original.verify(new File(args[0], "startup.apk"), Set.of(Patch.STARTUP));
+        original.verify(new File(args[0], "first.apk"), Set.of(Patch.APPLE, Patch.ANALYTICS));
+        original.verify(new File(args[0], "second.apk"), Set.of(Patch.RATING, Patch.CRASHES));
+        original.verify(new File(args[0], "all.apk"), EnumSet.allOf(Patch.class));
     }
 }
