@@ -53,6 +53,27 @@ Firebase-Konfiguration, nichts an Lizenz, Login oder Anrufen.
   eigenes Firebase-Projekt (siehe oben). Außerdem geprüft: Unit-Tests und eine gepatchte APK, in der sich nur die acht
   Firebase-Strings vom Original unterscheiden.
 
+### Fully Kiosk Browser
+
+Für `de.ozerov.fully`, Version **62** (Build 101551). Verwende die
+[Standard-APK des Herstellers](https://www.fully-kiosk.com/files/2026/12/Fully-Kiosk-Browser-v62.apk).
+Die EMM-Variante und andere Versionen sind nicht getestet.
+
+| Patch | Standard | Wirkung |
+|---|---|---|
+| **Local PLUS** | An | Blendet das Wasserzeichen, Testhinweise und den Hinweis auf die aktuelle PIN aus. Geräteinfo, JavaScript, Remote Admin und MQTT melden PLUS. |
+| **Disable crash reporting** | Aus | Überspringt die Einrichtung des Sentry-Absturzberichts in Fully. |
+| **Block third-party cookies** | Aus | Sperrt Drittanbieter-Cookies in WebViews. Eingebettete Anmeldungen können dadurch scheitern. |
+| **Require tap for media** | Aus | Medien starten erst nach einer Nutzeraktion. Für automatisch abspielende Displays ausgeschaltet lassen. |
+| **Restrict local file pages** | Aus | Schränkt den Zugriff lokaler Webseiten auf andere Dateien und fremde Quellen ein. Das kann Offline-Dashboards beeinträchtigen. |
+
+Die gewünschten PLUS-Funktionen schaltest du in Fully selbst ein. Die Lizenzprüfung und der Zugriff auf
+Fully Cloud bleiben unverändert. **Vor der Installation die Einstellungen exportieren und die Kiosk-PIN
+sicher aufbewahren.** Der PIN-Hinweis entfällt mit Local PLUS.
+
+Beide Varianten (Standardeinstellungen und alle fünf Patches) wurden anhand der APK-Signaturen und des
+erzeugten Bytecodes geprüft. Ein Test auf einem Android-Gerät steht noch aus.
+
 ## Patch-Quelle in Morphe Manager hinzufügen
 
 1. Morphe Manager öffnen → **Patch-Quellen** → **Add patch source** → **Remote** (Adresse statt lokaler Datei).
@@ -72,8 +93,8 @@ Firebase-Konfiguration, nichts an Lizenz, Login oder Anrufen.
    (lokale App-Daten gehen dabei verloren). Es gibt danach keine Play-Updates mehr: Eine neue App-Version muss
    neu gepatcht werden.
 
-Andere App-Versionen sind als „experimentell“ markiert. Jeder Patch sucht genau die Stellen, die er ändert, und
-bricht mit einer Fehlermeldung ab, wenn er sie nicht eindeutig findet. Er ändert dann nichts falsch.
+Bei 360° online 2.0 und 3CX sind andere App-Versionen als „experimentell“ markiert. Die Patches für
+Fully Kiosk Browser sind auf die Standard-APK der Version 62 beschränkt.
 
 ## Fehlersuche
 
@@ -133,6 +154,15 @@ Ein GitHub-Token ist nicht nötig.
 Anwenden am PC mit [Morphe Desktop](https://github.com/MorpheApp/morphe-desktop):
 `java -jar morphe-desktop-<version>-all.jar patch -p patches/build/libs/patches-1.0.0.mpp 360online.apk`
 (Option z. B. mit `-e "Portrait question layout" -O pictureHeight=300`).
+
+Optional kannst du beide Fully-Varianten mit der Original-APK und Morphe Desktop prüfen.
+Das Skript prüft die Prüfsumme der Eingabe, die APK-Signaturen und die betroffenen DEX-Anweisungen.
+Es löscht die beiden Test-APKs anschließend wieder.
+
+```sh
+version=$(awk '$1 == "version" {print $NF}' gradle.properties)
+./scripts/fully/verify.sh morphe-desktop-2.7.0-all.jar "patches/build/libs/patches-$version.mpp" Fully-Kiosk-Browser-v62.apk
+```
 
 **Warum aus den Quellen statt aus GitHub Packages?** Das Morphe-Template lädt Gradle-Plugin und Patcher aus der
 GitHub-Packages-Registry von MorpheApp. Die verlangt auch zum Lesen ein Token, lokal ein persönliches, in Actions
