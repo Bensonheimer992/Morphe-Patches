@@ -1,3 +1,9 @@
+## [1.3.0](https://github.com/Bensonheimer992/Morphe-Patches/compare/v1.2.1...v1.3.0) (2026-12-18)
+
+### ✨ New Features
+
+* School Planner 9.1.0 – Werbung, Premium-Angebote, Bewertungsanfrage und iOS-/Mac-Hinweis ausblenden ([122dd05](https://github.com/Bensonheimer992/Morphe-Patches/commit/122dd05bd65564300438c34bec1ba9f23392cb85))
+
 ## [1.2.1](https://github.com/Bensonheimer992/Morphe-Patches/compare/v1.2.0...v1.2.1) (2026-12-18)
 
 ### 🐛 Bug Fixes

@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.2.1** (`main`) · **11 patches** across **3 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.3.0** (`main`) · **16 patches** across **4 apps** · back to [README](README.md)
 
 ---
 
@@ -39,5 +39,19 @@
 | **Local PLUS** | Use PLUS mode locally, hide the trial watermark and PIN hint, and report PLUS to local integrations. Does not grant cloud access. |
 | **Require tap for media** | Require a user gesture before WebView media playback. Leave disabled for autoplay signage. |
 | **Restrict local file pages** | Prevent file URL scripts from reading other files or arbitrary origins. May break offline dashboards. |
+
+---
+
+## School Planner (daldev.android.gradehelper)
+
+**Supported versions:** `9.1.0`
+
+| Patch | Details |
+|---|---|
+| **Disable Firebase Analytics** | Deactivates Firebase Analytics collection in School Planner. |
+| **Disable automatic crash reports** | Turns off automatic Firebase Crashlytics uploads. Crash reports may still be stored locally. |
+| **Hide iOS and Mac promotion** | Removes the Get on iOS &amp; Mac entry from the navigation drawer. |
+| **Hide rating prompt** | Stops School Planner from asking you to rate the app on Google Play. |
+| **Remove ads and Premium prompts** | Stops full-screen ads and hides Premium offers on the home screen, in the drawer, in Account and in Cloud Sync. Keeps subscription management and paid feature requirements unchanged. |
 
 ---
