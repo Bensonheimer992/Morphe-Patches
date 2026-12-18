@@ -1,3 +1,9 @@
+## [1.3.1](https://github.com/Bensonheimer992/Morphe-Patches/compare/v1.3.0...v1.3.1) (2026-12-18)
+
+### 🐛 Bug Fixes
+
+* School Planner 9.1.0 – Weiterleitung zum Play Store beim Start verhindern ([29f80cf](https://github.com/Bensonheimer992/Morphe-Patches/commit/29f80cf1ee2e3eac4f9681d3cce28870e418f036))
+
 ## [1.3.0](https://github.com/Bensonheimer992/Morphe-Patches/compare/v1.2.1...v1.3.0) (2026-12-18)
 
 ### ✨ New Features
