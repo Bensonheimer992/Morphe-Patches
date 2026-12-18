@@ -1,7 +1,51 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "patches": [
+    {
+      "name": "AMOLED black theme",
+      "description": "Makes the backgrounds of the dark theme true black, so AMOLED screens turn those pixels off.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.tcx.sipphone14",
+          "name": "3CX",
+          "description": null,
+          "apkFileType": "XAPK",
+          "appIconColor": "#0895D3",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "20.8.0",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "blackSurfaces",
+          "title": "Black surfaces",
+          "description": "Also makes dialogs, menus, panels and the chat input bar black. Otherwise they are very dark grey (#121212), which sets them apart from the black background.",
+          "required": false,
+          "type": "boolean (Kotlin reflection is not available)",
+          "default": false,
+          "values": null
+        }
+      ]
+    },
     {
       "name": "Allow portrait orientation",
       "description": "Removes the landscape lock of the app, so it rotates with the device and can be used in portrait.",

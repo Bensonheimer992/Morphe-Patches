@@ -1,3 +1,9 @@
+## [1.2.1](https://github.com/Bensonheimer992/Morphe-Patches/compare/v1.2.0...v1.2.1) (2026-12-18)
+
+### 🐛 Bug Fixes
+
+* 3CX – AMOLED-Theme in die stabile Version aufnehmen ([ec16df4](https://github.com/Bensonheimer992/Morphe-Patches/commit/ec16df4ae9cfaa85b1dca9cb056631707a84a153))
+
 ## [1.2.0](https://github.com/Bensonheimer992/Morphe-Patches/compare/v1.1.1...v1.2.0) (2026-12-18)
 
 ### ✨ New Features
