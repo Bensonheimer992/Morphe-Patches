@@ -92,6 +92,24 @@ sicher aufbewahren.** Der PIN-Hinweis entfällt mit Local PLUS.
 Beide Varianten (Standardeinstellungen und alle fünf Patches) wurden anhand der APK-Signaturen und des
 erzeugten Bytecodes geprüft. Ein Test auf einem Android-Gerät steht noch aus.
 
+### School Planner
+
+Für `daldev.android.gradehelper`, Version **9.1.0** (Build 720). Verwende das vollständige
+[XAPK von APKPure](https://apkpure.net/school-planner/daldev.android.gradehelper/download/9.1.0).
+Morphe fügt die Basis-APK mit den Sprach-, Bildschirm- und Prozessorvarianten zusammen.
+
+| Patch | Standard | Wirkung |
+|---|---|---|
+| **Remove ads and Premium prompts** | An | Stoppt das Laden und Anzeigen von Vollbildwerbung und überspringt die Abfrage zur Werbeeinwilligung. Blendet die Premium-Angebote auf der Startseite, im Seitenmenü, im Konto und bei Cloud Sync aus. |
+| **Hide rating prompt** | An | Unterdrückt die Aufforderung, die App bei Google Play zu bewerten. |
+| **Hide iOS and Mac promotion** | An | Entfernt den Hinweis auf die iOS- und Mac-Version aus dem Seitenmenü. |
+| **Disable Firebase Analytics** | Aus | Deaktiviert die Datenerfassung durch Firebase Analytics. |
+| **Disable automatic crash reports** | Aus | Schaltet das automatische Hochladen von Absturzberichten über Firebase Crashlytics aus. Berichte können lokal gespeichert bleiben. |
+
+Die Anmeldung und die Verwaltung bestehender Käufe bleiben zugänglich. Kostenpflichtige Funktionen erfordern
+weiterhin Premium. **Sichere deine Daten vor der Deinstallation des Originals.** Durch die geänderte Signatur
+kann die Google-Anmeldung in der gepatchten App scheitern.
+
 ## Patch-Quelle in Morphe Manager hinzufügen
 
 1. Morphe Manager öffnen → **Patch-Quellen** → **Add patch source** → **Remote** (Adresse statt lokaler Datei).
@@ -112,7 +130,7 @@ erzeugten Bytecodes geprüft. Ein Test auf einem Android-Gerät steht noch aus.
    neu gepatcht werden.
 
 Bei 360° online 2.0 und 3CX sind andere App-Versionen als „experimentell“ markiert. Die Patches für
-Fully Kiosk Browser sind auf die Standard-APK der Version 62 beschränkt.
+Fully Kiosk Browser sind auf die Standard-APK der Version 62 beschränkt, die für School Planner auf 9.1.0 (Build 720).
 
 ## Fehlersuche
 
@@ -180,6 +198,15 @@ Es löscht die beiden Test-APKs anschließend wieder.
 ```sh
 version=$(awk '$1 == "version" {print $NF}' gradle.properties)
 ./scripts/fully/verify.sh morphe-desktop-2.7.0-all.jar "patches/build/libs/patches-$version.mpp" Fully-Kiosk-Browser-v62.apk
+```
+
+Für School Planner prüft das folgende Skript die Standardeinstellung, zwei Kombinationen ohne Hauptpatch
+und alle fünf Patches zusammen. Es vergleicht den Bytecode mit der Original-APK und prüft Signaturen sowie
+die Firebase-Einstellungen im Android-Manifest. Ein Test auf einem Android-Gerät steht noch aus.
+
+```sh
+version=$(awk '$1 == "version" {print $NF}' gradle.properties)
+./scripts/schoolplanner/verify.sh morphe-desktop-2.7.0-all.jar "patches/build/libs/patches-$version.mpp" School-Planner-9.1.0.xapk
 ```
 
 **Warum aus den Quellen statt aus GitHub Packages?** Das Morphe-Template lädt Gradle-Plugin und Patcher aus der
