@@ -1,3 +1,9 @@
+## [1.2.0](https://github.com/Bensonheimer992/Morphe-Patches/compare/v1.1.1...v1.2.0) (2026-12-18)
+
+### ✨ New Features
+
+* Fully Kiosk Browser 62 – Local PLUS und vier optionale Patches ([a9c8b0a](https://github.com/Bensonheimer992/Morphe-Patches/commit/a9c8b0ac43cefd23e73dd4c7e137b36dcbb328b6))
+
 ## [1.1.1](https://github.com/Bensonheimer992/Morphe-Patches/compare/v1.1.0...v1.1.1) (2026-12-14)
 
 ### 🐛 Bug Fixes

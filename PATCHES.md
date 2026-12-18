@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.1.1** (`main`) · **5 patches** across **2 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.2.0** (`main`) · **10 patches** across **3 apps** · back to [README](README.md)
 
 ---
 
@@ -24,5 +24,19 @@
 | Patch | Details |
 |---|---|
 | **Custom Firebase configuration** | Replaces the Firebase project of the app, which 3CX uses for push notifications and crash reports, with the one of a google-services.json. Push notifications from a 3CX phone system then no longer arrive, unless something sends them with this Firebase project. Without push, turn on "Keep active" in 3CX so it stays connected. Not tested on a device.<br><sub>Options: google-services.json</sub> |
+
+---
+
+## Fully Kiosk Browser (de.ozerov.fully)
+
+**Supported versions:** `62`
+
+| Patch | Details |
+|---|---|
+| **Block third-party cookies** | Reject third-party cookies in kiosk WebViews. Embedded sign-in flows may require them. |
+| **Disable crash reporting** | Skip Fully's Sentry crash reporter initialization even if a reporting URL is configured. |
+| **Local PLUS** | Use PLUS mode locally, hide the trial watermark and PIN hint, and report PLUS to local integrations. Does not grant cloud access. |
+| **Require tap for media** | Require a user gesture before WebView media playback. Leave disabled for autoplay signage. |
+| **Restrict local file pages** | Prevent file URL scripts from reading other files or arbitrary origins. May break offline dashboards. |
 
 ---
