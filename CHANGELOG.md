@@ -1,3 +1,9 @@
+## [1.4.1](https://github.com/Bensonheimer992/Morphe-Patches/compare/v1.4.0...v1.4.1) (2026-12-19)
+
+### 🐛 Bug Fixes
+
+* School Planner 9.1.0 – lokale und WebDAV-Sicherungen in die originale Oberfläche integrieren ([890443f](https://github.com/Bensonheimer992/Morphe-Patches/commit/890443f1bafbd42fc320539aa588456517ababbb))
+
 ## [1.4.0](https://github.com/Bensonheimer992/Morphe-Patches/compare/v1.3.1...v1.4.0) (2026-12-19)
 
 ### ✨ New Features
