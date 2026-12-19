@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.Dialog;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.Rect;
 import android.net.Uri;
 import android.text.InputType;
 import android.util.Base64;
@@ -60,6 +61,7 @@ public final class PlannerBackup {
     private static final int RESTORE_WARNING = 0x7f14005d, BACKUP_COMPLETE = 0x7f140052;
     private static final int INPUT_LAYOUT = 0x7f0d017a, TEXT_FIELD = 0x7f0a0673, INPUT = 0x7f0a0231;
     private static final int CONTINUE = 0x7f140191, POSITIVE = 0x7f0a0539;
+    private static final int SCROLL_CONTENT = 0x7f0a0551;
 
     public static void attach(Activity activity, ViewGroup loginPanel) {
         // Both account panels are toggled by onStart. Add independent sections
@@ -166,6 +168,29 @@ public final class PlannerBackup {
         }
     }
 
+    private static void keepFieldVisible(Dialog dialog, LinearLayout form, Field... fields) {
+        View viewport = dialog.findViewById(SCROLL_CONTENT);
+        // The Material dialog resizes for the keyboard. Focus can move before
+        // that resize, or while the keyboard is already open (including Next).
+        Runnable reveal = () -> {
+            for (Field field : fields) {
+                if (!field.input.isFocused()) continue;
+                // Include the floating label and validation message when they fit.
+                View target = field.box.getHeight() <= viewport.getHeight() ? field.box : field.input;
+                Rect bounds = new Rect();
+                target.getDrawingRect(bounds);
+                target.requestRectangleOnScreen(bounds, true);
+                break;
+            }
+        };
+        form.getViewTreeObserver().addOnGlobalFocusChangeListener((oldView, newView) -> form.post(reveal));
+        View.OnLayoutChangeListener resize = (v, l, t, r, b, oldL, oldT, oldR, oldB) -> {
+            if (t != oldT || b != oldB) form.post(reveal);
+        };
+        viewport.addOnLayoutChangeListener(resize);
+        form.addOnLayoutChangeListener(resize);
+    }
+
     private void webDav(boolean upload) {
         SharedPreferences prefs = activity.getSharedPreferences("planner-webdav", 0);
         LinearLayout form = new LinearLayout(activity);
@@ -180,6 +205,7 @@ public final class PlannerBackup {
         String title = upload ? "Upload to WebDAV" : "Restore from WebDAV";
         Dialog dialog = host.backupSheet(title, null, form, activity.getString(CONTINUE));
         show(dialog);
+        keepFieldVisible(dialog, form, url, user, password);
         dialog.findViewById(POSITIVE).setOnClickListener(v -> {
             String address = url.input.getText().toString().trim();
             String name = user.input.getText().toString().trim();

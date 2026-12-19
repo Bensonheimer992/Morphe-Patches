@@ -34,7 +34,9 @@ class Verify {
         Map.entry(WORKER + "->a", EXT + "BackupFiles;->directory("),
         Map.entry(WORKER + "->h", EXT + "BackupFiles;->claim("),
         Map.entry(SCREEN + "->tintBackupRow", "Lzi/x;->o("),
-        Map.entry(SCREEN + "->backupSheet", "Lg8/c;->C("),
+        Map.entry(SCREEN + "->backupSheet", "Lg8/c;-><init>(Landroid/content/Context;Lg8/a;ILkotlin/jvm/internal/k;)V"),
+        Map.entry(EXT + "PlannerBackup;->webDav", "->keepFieldVisible("),
+        Map.entry(EXT + "PlannerBackup;->keepFieldVisible", "->addOnLayoutChangeListener("),
         Map.entry(SCREEN + "->backupProgress", SCREEN + "->i2("),
         Map.entry(SCREEN + "->backupError", SCREEN + "->D2("),
         Map.entry(SCREEN + "->configureBackupField", "TextInputLayout;->setHint("),
@@ -71,6 +73,9 @@ class Verify {
                     if (cls.getType().startsWith(EXT) && method.getImplementation() != null) {
                         for (var insn : method.getImplementation().getInstructions()) {
                             check(!references(insn, "Landroid/app/AlertDialog"), "Unexpected platform dialog in " + key);
+                            if (references(insn, "->requestRectangleOnScreen(Landroid/graphics/Rect;Z)Z")) {
+                                backupHooks.add("scroll focused field");
+                            }
                             if (insn instanceof NarrowLiteralInstruction literal) {
                                 switch (literal.getNarrowLiteral()) {
                                     case 0x7f0d001f -> backupHooks.add("activity_backup_v2");
@@ -138,7 +143,7 @@ class Verify {
         var patched = new Verify(file);
         if (patches.contains(Patch.BACKUP)) {
             for (var key : BACKUP_CALLS.keySet()) check(patched.backupHooks.contains(key), "Missing hook " + key);
-            for (String key : List.of("local worker", "activity_backup_v2", "dialog_edittext",
+            for (String key : List.of("local worker", "activity_backup_v2", "dialog_edittext", "scroll focused field",
                     EXT + "PlannerBackup;", EXT + "WebDav;", EXT + "BackupFiles;",
                     SCREEN + EXT + "PlannerBackup$Host;", "Lio/realm/z0;" + EXT + "PlannerBackup$Snapshot;")) {
                 check(patched.backupHooks.contains(key), "Missing " + key);

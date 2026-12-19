@@ -223,14 +223,23 @@ private fun MutableClass.addBackupUi() {
         move-result-object v0
         return-object v0
     """)
-    // The title, message and actions follow BackupActivity.D2. A form instead
-    // uses the scrollable custom view mode used by the app's planner editor.
+    // PlannersActivity.K2 uses the floating Material dialog for text entry.
+    // Its window wraps the scrollable content instead of filling the display
+    // like the backup sheet. Keep the original sheet for confirmations.
     addMethod("backupSheet", parameters = listOf(STRING, STRING, VIEW, STRING), returnType = DIALOG, smali = """
+        if-eqz p3, :sheet
+        new-instance v0, Lg8/c;
+        const/4 v1, 0x0
+        const/4 v2, 0x2
+        invoke-direct {v0, p0, v1, v2, v1}, Lg8/c;-><init>(${CONTEXT}Lg8/a;ILkotlin/jvm/internal/k;)V
+        goto :style
+        :sheet
         new-instance v0, Lg8/c;
         new-instance v1, Li8/a;
         sget-object v2, Lg8/b;->b:Lg8/b;
         invoke-direct {v1, v2}, Li8/a;-><init>(Lg8/b;)V
         invoke-direct {v0, p0, v1}, Lg8/c;-><init>(${CONTEXT}Lg8/a;)V
+        :style
         const/4 v1, 0x0
         const v2, 0x7f07005b
         invoke-static {v2}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
