@@ -24,15 +24,21 @@ class Verify {
     static final String SCREEN = APP + "backup/BackupActivity;";
     static final String WORKER = APP + "backup/workers/DriveRestoreWorker;";
     static final String EXT = "Lapp/bensonheimer/backup/";
-    static final Map<String, String> BACKUP_CALLS = Map.of(
-        SCREEN + "->onCreate", EXT + "PlannerBackup;->attach(",
-        SCREEN + "->onActivityResult", EXT + "PlannerBackup;->result(",
-        SCREEN + "->openPlanner", "Lio/realm/z0;->n1()",
-        SCREEN + "->restorePlanner", "Ldi/r;->restoreFile(",
-        "Lio/realm/z0;->writeSnapshot", "OsSharedRealm;->writeCopy(",
-        "Ldi/r;->restoreFile", "Lu7/q0;->d(",
-        WORKER + "->a", EXT + "BackupFiles;->directory(",
-        WORKER + "->h", EXT + "BackupFiles;->claim("
+    static final Map<String, String> BACKUP_CALLS = Map.ofEntries(
+        Map.entry(SCREEN + "->onCreate", EXT + "PlannerBackup;->attach("),
+        Map.entry(SCREEN + "->onActivityResult", EXT + "PlannerBackup;->result("),
+        Map.entry(SCREEN + "->openPlanner", "Lio/realm/z0;->n1()"),
+        Map.entry(SCREEN + "->restorePlanner", "Ldi/r;->restoreFile("),
+        Map.entry("Lio/realm/z0;->writeSnapshot", "OsSharedRealm;->writeCopy("),
+        Map.entry("Ldi/r;->restoreFile", "Lu7/q0;->d("),
+        Map.entry(WORKER + "->a", EXT + "BackupFiles;->directory("),
+        Map.entry(WORKER + "->h", EXT + "BackupFiles;->claim("),
+        Map.entry(SCREEN + "->tintBackupRow", "Lzi/x;->o("),
+        Map.entry(SCREEN + "->backupSheet", "Lg8/c;->C("),
+        Map.entry(SCREEN + "->backupProgress", SCREEN + "->i2("),
+        Map.entry(SCREEN + "->backupError", SCREEN + "->D2("),
+        Map.entry(SCREEN + "->configureBackupField", "TextInputLayout;->setHint("),
+        Map.entry(SCREEN + "->backupFieldError", "TextInputLayout;->setError(")
     );
     final Set<String> backupHooks = new HashSet<>();
     final Map<String, List<Instruction>> methods = new HashMap<>();
@@ -59,8 +65,19 @@ class Verify {
                 }
                 for (var method : cls.getMethods()) {
                     String key = cls.getType() + "->" + method.getName();
-                    if (method.toString().equals(WORKER + "-><init>(Landroid/content/Context;Landroidx/work/WorkerParameters;)V")) {
+                    if (cls.getType().equals(WORKER) && method.toString().equals(WORKER + "-><init>(Landroid/content/Context;Landroidx/work/WorkerParameters;)V")) {
                         backupHooks.add("local worker");
+                    }
+                    if (cls.getType().startsWith(EXT) && method.getImplementation() != null) {
+                        for (var insn : method.getImplementation().getInstructions()) {
+                            check(!references(insn, "Landroid/app/AlertDialog"), "Unexpected platform dialog in " + key);
+                            if (insn instanceof NarrowLiteralInstruction literal) {
+                                switch (literal.getNarrowLiteral()) {
+                                    case 0x7f0d001f -> backupHooks.add("activity_backup_v2");
+                                    case 0x7f0d017a -> backupHooks.add("dialog_edittext");
+                                }
+                            }
+                        }
                     }
                     if (BACKUP_CALLS.containsKey(key)) {
                         for (var insn : method.getImplementation().getInstructions()) {
@@ -121,7 +138,8 @@ class Verify {
         var patched = new Verify(file);
         if (patches.contains(Patch.BACKUP)) {
             for (var key : BACKUP_CALLS.keySet()) check(patched.backupHooks.contains(key), "Missing hook " + key);
-            for (String key : List.of("local worker", EXT + "PlannerBackup;", EXT + "WebDav;", EXT + "BackupFiles;",
+            for (String key : List.of("local worker", "activity_backup_v2", "dialog_edittext",
+                    EXT + "PlannerBackup;", EXT + "WebDav;", EXT + "BackupFiles;",
                     SCREEN + EXT + "PlannerBackup$Host;", "Lio/realm/z0;" + EXT + "PlannerBackup$Snapshot;")) {
                 check(patched.backupHooks.contains(key), "Missing " + key);
             }

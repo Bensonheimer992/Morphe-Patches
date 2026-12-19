@@ -10,6 +10,7 @@ import app.morphe.patcher.opcode
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.string
 import app.morphe.patcher.util.addMethod
+import app.morphe.patcher.util.proxy.mutableTypes.MutableClass
 import app.morphe.patcher.util.smali.ExternalLabel
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
@@ -77,6 +78,22 @@ val localAndWebDavBackupPatch = patch(
             filters = listOf(string("backup-db.realm"), methodCall("Ldi/t;", "c"))
         ).match()
 
+        // These helpers supply the screen theme and its Material bottom sheets.
+        Fingerprint(
+            definingClass = SCREEN, name = "j2",
+            filters = listOf(methodCall(SCREEN, "p2"), methodCall("Lzi/x;", "o"))
+        ).match()
+        Fingerprint(
+            definingClass = SCREEN, name = "D2", parameters = listOf(STRING),
+            filters = listOf(methodCall("Li8/a;", "<init>"), methodCall("Lg8/c;", "show"))
+        ).match()
+        for (factory in listOf("i2", "C2")) {
+            Fingerprint(
+                definingClass = SCREEN, name = factory, parameters = listOf(SCREEN), returnType = "Lg8/c;",
+                filters = listOf(methodCall("Ll8/a;", "b"))
+            ).match()
+        }
+        create.classDef.addBackupUi()
         create.classDef.interfaces.add("$UI\$Host;")
         create.method.addInstructions(create.instructionMatches.last().index, """
             iget-object v0, p0, $SCREEN->j0:Lxi/c;
@@ -162,4 +179,80 @@ val localAndWebDavBackupPatch = patch(
             return-object v0
         """, ExternalLabel("drive", 0))
     }
+}
+
+private const val VIEW = "Landroid/view/View;"
+private const val DIALOG = "Landroid/app/Dialog;"
+private const val FIELD = "Lcom/google/android/material/textfield/TextInputLayout;"
+
+// Use build 720's own Material Dialogs implementation and card tint, including
+// the user's chosen palette. Only the backup activity gets these entry points.
+private fun MutableClass.addBackupUi() {
+    addMethod("tintBackupRow", parameters = listOf(VIEW), smali = """
+        invoke-direct {p0}, $SCREEN->p2()I
+        move-result v0
+        invoke-static {p1, v0}, Lzi/x;->o(${VIEW}I)V
+        return-void
+    """)
+    addMethod("configureBackupField", parameters = listOf(VIEW, STRING, STRING, "Z"), smali = """
+        check-cast p1, $FIELD
+        invoke-virtual {p1, p2}, $FIELD->setHint(Ljava/lang/CharSequence;)V
+        invoke-virtual {p1, p3}, $FIELD->setHelperText(Ljava/lang/CharSequence;)V
+        if-eqz p4, :done
+        const/4 v0, 0x1
+        invoke-virtual {p1, v0}, $FIELD->setEndIconMode(I)V
+        :done
+        return-void
+    """)
+    addMethod("backupFieldError", parameters = listOf(VIEW, STRING), smali = """
+        check-cast p1, $FIELD
+        invoke-virtual {p1, p2}, $FIELD->setError(Ljava/lang/CharSequence;)V
+        return-void
+    """)
+    addMethod("backupError", parameters = listOf(STRING), smali = """
+        invoke-direct {p0, p1}, $SCREEN->D2($STRING)V
+        return-void
+    """)
+    addMethod("backupProgress", parameters = listOf("Z"), returnType = DIALOG, smali = """
+        if-eqz p1, :export
+        invoke-static {p0}, $SCREEN->C2($SCREEN)Lg8/c;
+        move-result-object v0
+        return-object v0
+        :export
+        invoke-static {p0}, $SCREEN->i2($SCREEN)Lg8/c;
+        move-result-object v0
+        return-object v0
+    """)
+    // The title, message and actions follow BackupActivity.D2. A form instead
+    // uses the scrollable custom view mode used by the app's planner editor.
+    addMethod("backupSheet", parameters = listOf(STRING, STRING, VIEW, STRING), returnType = DIALOG, smali = """
+        new-instance v0, Lg8/c;
+        new-instance v1, Li8/a;
+        sget-object v2, Lg8/b;->b:Lg8/b;
+        invoke-direct {v1, v2}, Li8/a;-><init>(Lg8/b;)V
+        invoke-direct {v0, p0, v1}, Lg8/c;-><init>(${CONTEXT}Lg8/a;)V
+        const/4 v1, 0x0
+        const v2, 0x7f07005b
+        invoke-static {v2}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+        move-result-object v2
+        invoke-virtual {v0, v1, v2}, Lg8/c;->d(Ljava/lang/Float;Ljava/lang/Integer;)Lg8/c;
+        invoke-virtual {v0, v1, p1}, Lg8/c;->C(Ljava/lang/Integer;Ljava/lang/String;)Lg8/c;
+        if-nez p3, :form
+        invoke-virtual {v0, v1, p2, v1}, Lg8/c;->r(Ljava/lang/Integer;Ljava/lang/CharSequence;Lcn/k;)Lg8/c;
+        goto :buttons
+        :form
+        move-object v2, p3
+        const/4 v3, 0x1
+        const/4 v4, 0x0
+        const/4 v5, 0x0
+        const/4 v6, 0x0
+        invoke-static/range {v0 .. v6}, Ll8/a;->a(Lg8/c;Ljava/lang/Integer;Landroid/view/View;ZZZZ)Lg8/c;
+        :buttons
+        const v2, 0x7f14018a
+        invoke-static {v2}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+        move-result-object v2
+        invoke-virtual {v0, v2, v1, v1}, Lg8/c;->t(Ljava/lang/Integer;Ljava/lang/CharSequence;Lcn/k;)Lg8/c;
+        invoke-virtual {v0, v1, p4, v1}, Lg8/c;->z(Ljava/lang/Integer;Ljava/lang/CharSequence;Lcn/k;)Lg8/c;
+        return-object v0
+    """)
 }

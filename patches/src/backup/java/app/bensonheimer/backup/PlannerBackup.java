@@ -1,17 +1,17 @@
 package app.bensonheimer.backup;
 
 import android.app.Activity;
-import android.app.AlertDialog;
+import android.app.Dialog;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
 import android.text.InputType;
 import android.util.Base64;
+import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import java.io.Closeable;
@@ -28,6 +28,12 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public final class PlannerBackup {
     // Implemented by the patched activity and Realm class, respectively.
     public interface Host {
+        void tintBackupRow(View row);
+        void configureBackupField(View field, String label, String help, boolean password);
+        void backupFieldError(View field, String error);
+        Dialog backupSheet(String title, String detail, View form, String action);
+        Dialog backupProgress(boolean restoring);
+        void backupError(String message);
         Snapshot openPlanner();
         void restorePlanner(String id);
     }
@@ -45,23 +51,56 @@ public final class PlannerBackup {
         this.host = (Host) activity;
     }
 
+    // Resource IDs in School Planner 9.1.0 (720). Keep the original text styles,
+    // theme attributes, ripple drawables and translated action labels.
+    private static final int BACKUP_LAYOUT = 0x7f0d001f, BACKUP_PANEL = 0x7f0a04f5;
+    private static final int TOP_ROW = 0x7f0a010e, BOTTOM_ROW = 0x7f0a0106;
+    private static final int THIS_DEVICE = 0x7f140323, EXPORT_LABEL = 0x7f1401a3, UPLOAD_LABEL = 0x7f1401e0;
+    private static final int RESTORE_LABEL = 0x7f14005c, RESTORE_ACTION = 0x7f140062;
+    private static final int RESTORE_WARNING = 0x7f14005d, BACKUP_COMPLETE = 0x7f140052;
+    private static final int INPUT_LAYOUT = 0x7f0d017a, TEXT_FIELD = 0x7f0a0673, INPUT = 0x7f0a0231;
+    private static final int CONTINUE = 0x7f140191, POSITIVE = 0x7f0a0539;
+
     public static void attach(Activity activity, ViewGroup loginPanel) {
-        // Both the signed-in and signed-out panels live in this vertical scroll container.
+        // Both account panels are toggled by onStart. Add independent sections
+        // alongside them so the file actions remain available when signed out.
         ViewGroup parent = (ViewGroup) loginPanel.getParent();
-        Button button = new Button(activity);
-        button.setText("Local & WebDAV backups");
-        button.setAllCaps(false);
-        button.setOnClickListener(v -> new PlannerBackup(activity).menu());
-        parent.addView(button, 0, new ViewGroup.LayoutParams(-1, -2));
+        PlannerBackup ui = new PlannerBackup(activity);
+        ui.section(parent, 0, activity.getString(THIS_DEVICE), EXPORT_LABEL,
+                () -> ui.pick(true), () -> ui.pick(false));
+        ui.section(parent, 1, "WebDAV", UPLOAD_LABEL,
+                () -> ui.webDav(true), () -> ui.webDav(false));
     }
 
-    private void menu() {
-        String[] actions = {"Export to file", "Import from file", "Upload to WebDAV", "Restore from WebDAV"};
-        new AlertDialog.Builder(activity).setTitle("Planner backups")
-                .setItems(actions, (d, index) -> {
-                    if (index < 2) pick(index == 0);
-                    else webDav(index == 2);
-                }).setNegativeButton("Cancel", null).show();
+    private void section(ViewGroup parent, int index, String title, int action, Runnable save, Runnable restore) {
+        // Inflate a fresh copy. The activity's bound controls and listeners stay intact.
+        View template = View.inflate(activity, BACKUP_LAYOUT, null);
+        ViewGroup panel = (ViewGroup) template.findViewById(BACKUP_PANEL);
+        TextView heading = (TextView) panel.getChildAt(0);
+        ViewGroup top = (ViewGroup) panel.findViewById(TOP_ROW);
+        ViewGroup bottom = (ViewGroup) panel.findViewById(BOTTOM_ROW);
+        ((ViewGroup) panel.getParent()).removeView(panel);
+        panel.setLayoutTransition(null);
+        panel.removeAllViews();
+        panel.setId(View.NO_ID);
+        panel.setSaveFromParentEnabled(false);
+        heading.setText(title);
+        panel.addView(heading);
+        row(panel, title, top, action, save);
+        row(panel, title, bottom, RESTORE_LABEL, restore);
+        parent.addView(panel, index);
+    }
+
+    private void row(ViewGroup panel, String title, ViewGroup row, int label, Runnable action) {
+        row.setId(View.NO_ID);
+        TextView text = (TextView) row.getChildAt(0);
+        text.setId(View.NO_ID);
+        text.setText(label);
+        host.tintBackupRow(row);
+        row.setFocusable(true);
+        row.setContentDescription(title + ", " + text.getText());
+        row.setOnClickListener(v -> action.run());
+        panel.addView(row);
     }
 
     private void pick(boolean export) {
@@ -101,50 +140,78 @@ public final class PlannerBackup {
         }
     }
 
+    private final class Field {
+        final View box;
+        final EditText input;
+
+        Field(LinearLayout form, String label, int variation, String help) {
+            View field = View.inflate(activity, INPUT_LAYOUT, null);
+            box = field.findViewById(TEXT_FIELD);
+            input = (EditText) field.findViewById(INPUT);
+            box.setId(View.NO_ID);
+            input.setId(View.NO_ID);
+            field.setSaveFromParentEnabled(false);
+            input.setSaveEnabled(false);
+            input.setSingleLine();
+            android.graphics.Typeface font = input.getTypeface();
+            input.setInputType(InputType.TYPE_CLASS_TEXT | variation);
+            input.setTypeface(font);
+            host.configureBackupField(box, label, help, variation == InputType.TYPE_TEXT_VARIATION_PASSWORD);
+            form.addView(field);
+        }
+
+        void error(String detail) {
+            host.backupFieldError(box, detail);
+            if (detail != null) input.requestFocus();
+        }
+    }
+
     private void webDav(boolean upload) {
         SharedPreferences prefs = activity.getSharedPreferences("planner-webdav", 0);
-        ScrollView scroll = new ScrollView(activity);
         LinearLayout form = new LinearLayout(activity);
         form.setOrientation(LinearLayout.VERTICAL);
-        int pad = (int) (20 * activity.getResources().getDisplayMetrics().density);
-        form.setPadding(pad, pad, pad, pad);
-        scroll.addView(form);
-        EditText url = field(form, "HTTPS URL ending in /backup-db.realm", InputType.TYPE_TEXT_VARIATION_URI);
-        EditText user = field(form, "Username", InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-        EditText password = field(form, "App password (not saved)", InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        url.setText(prefs.getString("url", ""));
-        user.setText(prefs.getString("user", ""));
-        AlertDialog dialog = new AlertDialog.Builder(activity)
-                .setTitle(upload ? "Upload to WebDAV" : "Restore from WebDAV").setView(scroll)
-                .setPositiveButton("Continue", null).setNegativeButton("Cancel", null).show();
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
-            String address = url.getText().toString().trim();
-            String name = user.getText().toString().trim();
+        Field url = new Field(form, "WebDAV URL", InputType.TYPE_TEXT_VARIATION_URI,
+                "https://cloud.example.org/Planner/backup-db.realm");
+        Field user = new Field(form, "Username", InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, null);
+        Field password = new Field(form, "App password", InputType.TYPE_TEXT_VARIATION_PASSWORD,
+                "Used for this transfer only");
+        url.input.setText(prefs.getString("url", ""));
+        user.input.setText(prefs.getString("user", ""));
+        String title = upload ? "Upload to WebDAV" : "Restore from WebDAV";
+        Dialog dialog = host.backupSheet(title, null, form, activity.getString(CONTINUE));
+        show(dialog);
+        dialog.findViewById(POSITIVE).setOnClickListener(v -> {
+            String address = url.input.getText().toString().trim();
+            String name = user.input.getText().toString().trim();
+            url.error(null);
+            user.error(null);
+            password.error(null);
             if (name.isEmpty() || name.contains(":")) {
-                user.setError("Enter a username without a colon.");
+                user.error("Enter a username without a colon.");
                 return;
             }
-            if (password.length() == 0) {
-                password.setError("Enter an app password.");
+            if (password.input.length() == 0) {
+                password.error("Enter an app password.");
                 return;
             }
             WebDav dav;
             try {
-                byte[] credentials = (name + ":" + password.getText()).getBytes(StandardCharsets.UTF_8);
+                byte[] credentials = (name + ":" + password.input.getText()).getBytes(StandardCharsets.UTF_8);
                 dav = new WebDav(address, "Basic " + Base64.encodeToString(credentials, Base64.NO_WRAP));
             } catch (IllegalArgumentException e) {
-                url.setError("Enter a direct HTTPS file URL without credentials, query or fragment.");
+                url.error("Enter a direct HTTPS file URL without credentials, query or fragment.");
                 return;
             }
-            password.setText("");
+            password.input.setText("");
             dialog.dismiss();
             prefs.edit().putString("url", address).putString("user", name).apply();
             if (upload) {
-                run("Checking server…", () -> {
+                message("Checking server…");
+                run(null, () -> {
                     String version = dav.currentVersion();
                     return () -> confirm(version == null ? "Create server backup?" : "Replace server backup?",
                             "Upload your full planner to " + address + "? The file is not encrypted at rest by this patch.",
-                            "Upload", () -> export(file -> dav.upload(file, version)));
+                            UPLOAD_LABEL, () -> export(file -> dav.upload(file, version)));
                 });
             } else {
                 restore(dav::download);
@@ -152,21 +219,11 @@ public final class PlannerBackup {
         });
     }
 
-    private EditText field(LinearLayout form, String hint, int type) {
-        EditText input = new EditText(activity);
-        input.setSingleLine();
-        input.setHint(hint);
-        input.setInputType(InputType.TYPE_CLASS_TEXT | type);
-        input.setSaveEnabled(false);
-        form.addView(input);
-        return input;
-    }
-
     private interface Transfer { void apply(File file) throws IOException; }
     private interface Task { Runnable perform() throws IOException; }
 
     private void export(Transfer destination) {
-        run("Exporting planner…", () -> {
+        run(host.backupProgress(false), () -> {
             File file = new File(activity.getCacheDir(), UUID.randomUUID() + ".realm");
             try {
                 // A raw copy of the active database could race a write transaction.
@@ -175,7 +232,7 @@ public final class PlannerBackup {
                 }
                 BackupFiles.check(file);
                 destination.apply(file);
-                return () -> message("Backup exported.");
+                return () -> message(activity.getString(BACKUP_COMPLETE));
             } finally {
                 file.delete();
             }
@@ -183,8 +240,9 @@ public final class PlannerBackup {
     }
 
     private void restore(Transfer source) {
-        confirm("Replace local planner?", "Restore only a trusted School Planner backup. This replaces local data. "
-                + "Export any changes you want to keep first.", "Restore", () -> run("Preparing backup…", () -> {
+        confirm(activity.getString(RESTORE_LABEL), activity.getString(RESTORE_WARNING)
+                + "\n\nRestore only trusted backups. Export any changes you want to keep first.",
+                RESTORE_ACTION, () -> run(host.backupProgress(true), () -> {
             String id = BackupFiles.newId();
             File directory = new File(activity.getCacheDir(), BackupFiles.directory(id));
             if (!directory.mkdir()) throw new IOException("Cannot create the restore folder.");
@@ -199,14 +257,13 @@ public final class PlannerBackup {
             }
             return () -> {
                 try {
-                    if (!activity.isFinishing() && !activity.isChangingConfigurations()
-                            && activity.getWindow().getDecorView().getWindowToken() != null) {
+                    if (visible()) {
                         host.restorePlanner(id);
                         return; // WorkManager owns the staged copy and reports the result.
                     }
                     message("Restore cancelled. Keep the backup screen open.");
                 } catch (RuntimeException e) {
-                    message("Could not start restore.");
+                    failure("Could not start restore.");
                 }
                 file.delete();
                 directory.delete();
@@ -214,29 +271,59 @@ public final class PlannerBackup {
         }));
     }
 
-    private void confirm(String title, String detail, String action, Runnable accepted) {
-        if (activity.isFinishing() || activity.getWindow().getDecorView().getWindowToken() == null) return;
-        new AlertDialog.Builder(activity).setTitle(title).setMessage(detail)
-                .setNegativeButton("Cancel", null).setPositiveButton(action, (d, which) -> accepted.run()).show();
+    private boolean visible() {
+        return !activity.isFinishing() && !activity.isChangingConfigurations()
+                && activity.getWindow().getDecorView().getWindowToken() != null;
     }
 
-    private void run(String progress, Task task) {
+    private void failure(String detail) {
+        if (visible()) host.backupError(detail);
+        else message(detail);
+    }
+
+    private void show(Dialog dialog) {
+        // A transfer can outlive this activity when the screen rotates.
+        View decor = activity.getWindow().getDecorView();
+        View.OnAttachStateChangeListener listener = new View.OnAttachStateChangeListener() {
+            public void onViewAttachedToWindow(View view) {}
+            public void onViewDetachedFromWindow(View view) {
+                view.removeOnAttachStateChangeListener(this);
+                if (dialog.isShowing()) dialog.dismiss();
+            }
+        };
+        decor.addOnAttachStateChangeListener(listener);
+        dialog.setOnDismissListener(d -> decor.removeOnAttachStateChangeListener(listener));
+        dialog.show();
+    }
+
+    private void confirm(String title, String detail, int action, Runnable accepted) {
+        if (!visible()) return;
+        Dialog dialog = host.backupSheet(title, detail, null, activity.getString(action));
+        show(dialog);
+        dialog.findViewById(POSITIVE).setOnClickListener(v -> {
+            dialog.dismiss();
+            accepted.run();
+        });
+    }
+
+    private void run(Dialog progress, Task task) {
         if (!busy.compareAndSet(false, true)) {
             message("A transfer is already in progress.");
             return;
         }
-        message(progress);
+        if (progress != null && visible()) show(progress);
         new Thread(() -> {
             Runnable done;
             try {
                 done = task.perform();
             } catch (IOException e) {
-                done = () -> message("Transfer failed. " + e.getMessage());
+                done = () -> failure("Transfer failed. " + e.getMessage());
             } catch (RuntimeException e) {
-                done = () -> message("Transfer failed. Check file access and available storage.");
+                done = () -> failure("Transfer failed. Check file access and available storage.");
             }
             Runnable completion = done;
             activity.runOnUiThread(() -> {
+                if (progress != null && progress.isShowing() && visible()) progress.dismiss();
                 busy.set(false);
                 completion.run();
             });

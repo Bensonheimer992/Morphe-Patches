@@ -115,12 +115,12 @@ kann die Google-Anmeldung in der gepatchten App scheitern.
 
 #### Lokale Sicherung und WebDAV
 
-Aktiviere beim Patchen **Local and WebDAV backups**. Öffne in der App **Einstellungen → Sichern und
-Wiederherstellen → Local & WebDAV backups**. Mit **Export to file** erstellst du eine lokale Sicherung.
-Mit **Import from file** kannst du auch eine vorhandene `backup-db.realm` aus Google Drive öffnen,
+Aktiviere beim Patchen **Local and WebDAV backups**. Öffne in der App **Einstellungen → Sicherung und
+Wiederherstellung**. Unter **Dieses Gerät** erstellst du mit **Exportieren** eine lokale Sicherung.
+Mit **Von Backup wiederherstellen** kannst du auch eine vorhandene `backup-db.realm` aus Google Drive öffnen,
 wenn du sie zuvor auf dein Gerät heruntergeladen hast. Ältere `.db`-Sicherungen werden nicht unterstützt.
 
-Für **Upload to WebDAV** und **Restore from WebDAV** verwende auf beiden Geräten dieselbe direkte
+Unter **WebDAV** findest du **Hochladen** und **Von Backup wiederherstellen**. Verwende auf beiden Geräten dieselbe direkte
 HTTPS-Dateiadresse, etwa `https://cloud.example.org/remote.php/dav/files/anna/Planner/backup-db.realm`.
 Lege den Ordner vorher an. Die App merkt sich die Adresse und den Benutzernamen. Gib für jede Übertragung
 ein App-Passwort ein. Der Server muss HTTP Basic über HTTPS sowie HEAD, GET und PUT unterstützen.
