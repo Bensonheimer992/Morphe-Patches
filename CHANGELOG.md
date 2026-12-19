@@ -1,3 +1,9 @@
+## [1.4.2](https://github.com/Bensonheimer992/Morphe-Patches/compare/v1.4.1...v1.4.2) (2026-12-19)
+
+### 🐛 Bug Fixes
+
+* School Planner 9.1.0 – WebDAV-Eingabefelder bei geöffneter Tastatur sichtbar halten ([103a389](https://github.com/Bensonheimer992/Morphe-Patches/commit/103a3891bc16cf4d71551042b75ef7ea612de172))
+
 ## [1.4.1](https://github.com/Bensonheimer992/Morphe-Patches/compare/v1.4.0...v1.4.1) (2026-12-19)
 
 ### 🐛 Bug Fixes
